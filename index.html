@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CPO - 크리스마스 루돌프 구슬 미로</title>
+  <title>구매 아카데미 아이스 브레이킹 - 크리스마스 루돌프 구슬 미로</title>
   <style>
     * {
       box-sizing: border-box;
@@ -45,7 +45,7 @@
       align-items: center;
       width: 100%;
       max-width: 440px;
-      background: rgba(13, 40, 24, 0.82);
+      background: rgba(13, 40, 24, 0.86);
       border: 2px solid #d4af37;
       border-radius: 20px;
       padding: 16px 14px 18px;
@@ -60,10 +60,17 @@
     }
 
     h1 {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
+      line-height: 1.38;
       color: #ffd166;
-      text-shadow: 0 2px 6px rgba(193, 18, 31, 0.8);
-      letter-spacing: -0.5px;
+      text-shadow: 0 2px 6px rgba(193, 18, 31, 0.85);
+      letter-spacing: -0.4px;
+    }
+
+    h1 .sub-title {
+      display: block;
+      font-size: 1.26rem;
+      color: #ffffff;
     }
 
     .hud {
@@ -117,7 +124,7 @@
       display: block;
     }
 
-    /* 중앙 완료 / 비밀코드 모달 오버레이 */
+    /* 미로를 완전히 가리는 중앙 시작 / 클리어 / 비밀코드 모달 */
     #centerModal {
       position: absolute;
       inset: 0;
@@ -125,7 +132,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(10, 22, 15, 0.92);
+      background: linear-gradient(160deg, #102a1d 0%, #081810 100%);
+      border: 4px solid #c1121f;
+      outline: 2px solid #ffd166;
       border-radius: 14px;
       padding: 20px;
       text-align: center;
@@ -138,43 +147,49 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.95); }
+      from { opacity: 0; transform: scale(0.97); }
       to { opacity: 1; transform: scale(1); }
     }
 
+    .modal-icon {
+      font-size: 2.2rem;
+      margin-bottom: 6px;
+    }
+
     .modal-title {
-      font-size: 1.3rem;
+      font-size: 1.26rem;
       font-weight: 800;
       color: #ffd166;
       margin-bottom: 8px;
     }
 
     .modal-time {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
       color: #ffffff;
       background: linear-gradient(135deg, #c1121f, #780000);
       border: 1.5px solid #ffd166;
       padding: 8px 18px;
       border-radius: 12px;
-      margin: 6px 0 12px;
+      margin: 4px 0 12px;
       box-shadow: 0 4px 12px rgba(193, 18, 31, 0.5);
     }
 
     .modal-desc {
       font-size: 0.86rem;
       color: #e9ecef;
-      margin-bottom: 10px;
-      line-height: 1.4;
+      margin-bottom: 12px;
+      line-height: 1.45;
     }
 
     #codeInput {
-      width: 170px;
+      width: 185px;
       padding: 10px 12px;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: bold;
       text-align: center;
       letter-spacing: 3px;
+      text-transform: lowercase;
       border-radius: 10px;
       border: 2px solid #ffd166;
       background: #1b4332;
@@ -192,25 +207,13 @@
     #codeError {
       font-size: 0.8rem;
       color: #ff758f;
-      min-height: 1.1em;
+      min-height: 1.2em;
       margin-bottom: 8px;
     }
 
-    .controls {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .controls.hidden {
-      display: none;
-    }
-
     button {
-      padding: 11px 18px;
-      font-size: 0.94rem;
+      padding: 11px 22px;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #fff;
       background: linear-gradient(135deg, #d62828, #9b2226);
@@ -230,7 +233,7 @@
     }
 
     .hint-footer {
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 0.76rem;
       color: #b7e4c7;
       text-align: center;
@@ -242,35 +245,33 @@
 
   <div class="game-container">
     <div class="header">
-      <h1>🎄 CPO - 크리스마스 루돌프 구슬 미로 🎅</h1>
+      <h1>
+        🎄 구매 아카데미 아이스 브레이킹 🎅
+        <span class="sub-title">크리스마스 루돌프 구슬 미로</span>
+      </h1>
       <div class="hud">
-        <span class="badge-level" id="levelText">LEVEL 1</span>
+        <span class="badge-level" id="levelText">READY</span>
         <span class="badge-timer">⏱ <span id="timerText">00.00</span>초</span>
       </div>
     </div>
 
-    <div id="status">시작 버튼을 눌러 센서(또는 방향키)를 활성화하세요!</div>
+    <div id="status">비밀코드를 입력하면 미로가 열립니다!</div>
 
     <div class="canvas-wrapper">
       <canvas id="gameCanvas" width="420" height="420"></canvas>
 
-      <!-- 스테이지 클리어 및 비밀코드 입력 중앙 모달 -->
-      <div id="centerModal">
-        <div class="modal-title" id="modalTitle">🎉 스테이지 클리어!</div>
-        <div class="modal-time" id="modalTime">총 시간: 00.00초</div>
-        <div class="modal-desc" id="modalDesc">다음 스테이지로 이동하려면 비밀코드를 입력하세요.</div>
+      <!-- 미로를 가린 상태에서 시작/클리어 시 표시되는 중앙 모달 -->
+      <div id="centerModal" class="active">
+        <div class="modal-icon" id="modalIcon">🎁</div>
+        <div class="modal-title" id="modalTitle">미로 입장 비밀코드</div>
+        <div class="modal-time" id="modalTime" style="display:none;">총 시간: 00.00초</div>
+        <div class="modal-desc" id="modalDesc">진행자가 안내한 4자리 비밀코드를 입력하고<br>게임을 시작하세요!</div>
         <input type="text" id="codeInput" maxlength="8" placeholder="비밀코드 입력" autocomplete="off" />
         <div id="codeError"></div>
-        <div style="display:flex; gap:8px;">
-          <button id="submitCodeBtn">코드 확인</button>
-        </div>
+        <button id="submitCodeBtn">🎅 입장하기</button>
       </div>
     </div>
 
-    <!-- 게임 시작 전만 표시, 게임 중에는 숨김 -->
-    <div class="controls" id="controlsArea">
-      <button id="startBtn">🎅 게임 시작 (센서 허용)</button>
-    </div>
     <div class="hint-footer">모바일: 기기 기울이기 | PC: 방향키(↑↓←→) 또는 WASD</div>
   </div>
 
@@ -428,14 +429,14 @@
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
     ];
 
-    /* ================= 3. 레벨 설정 및 비밀코드 매핑 ================= */
+    /* ================= 3. 레벨 설정 및 알파벳 랜덤 4자리 비밀코드 ================= */
     const LEVELS = {
       1: {
         name: "LEVEL 1",
         invertX: false,
         invertY: false,
         map: mapLevel1,
-        clearCode: "1234",
+        entryCode: "mrxq",
         nextLevel: 2,
         isHidden: false
       },
@@ -444,7 +445,7 @@
         invertX: false,
         invertY: false,
         map: mapLevel2,
-        clearCode: "2345",
+        entryCode: "kptv",
         nextLevel: 3,
         isHidden: false
       },
@@ -453,7 +454,7 @@
         invertX: false,
         invertY: false,
         map: mapLevel3,
-        clearCode: "3456",
+        entryCode: "wznj",
         nextLevel: 4,
         isHidden: false
       },
@@ -462,7 +463,7 @@
         invertX: false,
         invertY: true, // 상하 반전
         map: mapLevel4,
-        clearCode: "4567",
+        entryCode: "bhyf",
         nextLevel: 5,
         isHidden: false
       },
@@ -471,7 +472,7 @@
         invertX: true, // 좌우 반전
         invertY: true, // 상하 반전 (상하좌우 모두 반전)
         map: mapLevel5,
-        clearCode: "5678",
+        entryCode: "gscd",
         nextLevel: "END",
         isHidden: false
       },
@@ -480,10 +481,20 @@
         invertX: false,
         invertY: false,
         map: mapLevel3, // 3단계와 동일한 미로
-        clearCode: null,
+        entryCode: "hidden",
         nextLevel: null,
         isHidden: true
       }
+    };
+
+    // 코드 -> 레벨 번호 역매핑
+    const CODE_TO_LEVEL = {
+      "mrxq": 1,
+      "kptv": 2,
+      "wznj": 3,
+      "bhyf": 4,
+      "gscd": 5,
+      "hidden": 6
     };
 
     /* ================= 4. 게임 상태 및 DOM 요소 ================= */
@@ -492,10 +503,9 @@
     const statusEl = document.getElementById("status");
     const levelTextEl = document.getElementById("levelText");
     const timerTextEl = document.getElementById("timerText");
-    const controlsArea = document.getElementById("controlsArea");
-    const startBtn = document.getElementById("startBtn");
 
     const centerModal = document.getElementById("centerModal");
+    const modalIcon = document.getElementById("modalIcon");
     const modalTitle = document.getElementById("modalTitle");
     const modalTime = document.getElementById("modalTime");
     const modalDesc = document.getElementById("modalDesc");
@@ -520,7 +530,10 @@
     const keysPressed = {};
 
     let isRunning = false;
-    let isPaused = false;
+    let isPaused = true;
+    let isMazeRevealed = false; // 처음에는 미로를 가린 상태
+    let sensorInitialized = false;
+    let modalMode = "START"; // "START" | "CLEAR" | "END"
     let startTime = 0;
     let elapsedSeconds = 0;
     let bounceCooldown = 0;
@@ -555,6 +568,7 @@
       startTime = performance.now();
       timerTextEl.textContent = "00.00";
       isPaused = false;
+      isMazeRevealed = true;
       centerModal.classList.remove("active");
 
       statusEl.textContent = "루돌프 구슬을 움직여 황금 별(★)에 도착하세요!";
@@ -565,6 +579,27 @@
       if (event.gamma !== null && event.beta !== null) {
         rawInputX = Math.max(-30, Math.min(30, event.gamma)) / 30;
         rawInputY = Math.max(-30, Math.min(30, event.beta)) / 30;
+      }
+    }
+
+    async function initSensors() {
+      if (sensorInitialized) return;
+      sensorInitialized = true;
+
+      if (
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        try {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission === "granted") {
+            window.addEventListener("deviceorientation", handleOrientation);
+          }
+        } catch (err) {
+          // HTTPS가 아닌 환경이나 PC에서는 방향키로 대체 작동
+        }
+      } else {
+        window.addEventListener("deviceorientation", handleOrientation);
       }
     }
 
@@ -605,80 +640,71 @@
       return { tx, ty };
     }
 
-    startBtn.addEventListener("click", async () => {
-      if (
-        typeof DeviceOrientationEvent !== "undefined" &&
-        typeof DeviceOrientationEvent.requestPermission === "function"
-      ) {
-        try {
-          const permission = await DeviceOrientationEvent.requestPermission();
-          if (permission === "granted") {
-            window.addEventListener("deviceorientation", handleOrientation);
-          } else {
-            statusEl.textContent = "센서 권한이 거부되었습니다. PC 방향키로 플레이 가능합니다.";
-          }
-        } catch (err) {
-          statusEl.textContent = "HTTPS 환경이 아니거나 센서를 지원하지 않습니다. 방향키로 작동합니다.";
-        }
-      } else {
-        window.addEventListener("deviceorientation", handleOrientation);
-      }
-
-      controlsArea.classList.add("hidden");
-      loadLevel(currentLevelNum);
-
-      if (!isRunning) {
-        isRunning = true;
-        requestAnimationFrame(gameLoop);
-      }
-    });
-
     /* ================= 6. 모달 및 비밀코드 로직 ================= */
     function openClearModal() {
       isPaused = true;
+      isMazeRevealed = false; // 클리어 시에도 다음 스테이지 미로를 가린 상태로 대기
+      modalMode = "CLEAR";
+
       const cfg = LEVELS[currentLevelNum];
       const formattedTime = elapsedSeconds.toFixed(2);
 
-      modalTitle.textContent = `🎉 ${cfg.name} 클리어!`;
+      modalIcon.textContent = "🎉";
+      modalTitle.textContent = `${cfg.name} 클리어!`;
       modalTime.style.display = "block";
       modalTime.textContent = `총 시간: ${formattedTime}초`;
 
       if (currentLevelNum === 5) {
-        modalDesc.textContent = "마지막 5단계 완료! 최종 비밀코드를 입력하세요.";
+        modalTitle.textContent = "🏆 전 스테이지 정복! 🎄";
+        modalDesc.innerHTML = "1단계부터 5단계까지 모두 통과했습니다!<br>메리 크리스마스!";
+        codeInput.style.display = "none";
+        submitCodeBtn.style.display = "none";
+        codeError.textContent = "";
       } else {
-        modalDesc.textContent = "다음 스테이지로 이동하려면 비밀코드를 입력하세요.";
+        modalDesc.textContent = "다음 스테이지 비밀코드를 입력하면 미로가 열립니다.";
+        codeInput.value = "";
+        codeError.textContent = "";
+        codeInput.style.display = "inline-block";
+        submitCodeBtn.style.display = "inline-block";
+        submitCodeBtn.textContent = "다음 단계 입장";
+        setTimeout(() => codeInput.focus(), 100);
       }
 
-      codeInput.value = "";
-      codeError.textContent = "";
-      submitCodeBtn.style.display = "inline-block";
-      codeInput.style.display = "inline-block";
       centerModal.classList.add("active");
-      setTimeout(() => codeInput.focus(), 100);
     }
 
-    function handleCodeSubmit() {
+    async function handleCodeSubmit() {
+      // 사용자 클릭/엔터 시점에 모바일 자이로센서 권한 초기화
+      await initSensors();
+
       const val = codeInput.value.trim().toLowerCase();
-      const cfg = LEVELS[currentLevelNum];
 
-      // 1단계 완료 후 qqqq 입력 시 히든 레벨 이동
-      if (currentLevelNum === 1 && val === "qqqq") {
-        loadLevel(6);
-        return;
-      }
-
-      if (val === cfg.clearCode) {
-        if (cfg.nextLevel === "END") {
-          modalTitle.textContent = "🏆 메리 크리스마스! 전 스테이지 정복! 🎄";
-          modalDesc.textContent = "1단계부터 5단계까지 모든 시련을 통과했습니다!";
-          codeInput.style.display = "none";
-          submitCodeBtn.style.display = "none";
-          codeError.textContent = "";
+      if (modalMode === "START") {
+        // 시작 화면에서는 1단계 코드(또는 유효한 스테이지 코드) 입력 시 해당 미로 오픈
+        if (CODE_TO_LEVEL[val]) {
+          loadLevel(CODE_TO_LEVEL[val]);
+          if (!isRunning) {
+            isRunning = true;
+            requestAnimationFrame(gameLoop);
+          }
         } else {
-          loadLevel(cfg.nextLevel);
+          codeError.textContent = "❌ 비밀코드가 올바르지 않습니다!";
         }
-      } else {
-        codeError.textContent = "❌ 비밀코드가 일치하지 않습니다!";
+      } else if (modalMode === "CLEAR") {
+        // 1단계 클리어 후 히든 코드 입력 시 히든 스테이지 이동
+        if (currentLevelNum === 1 && val === "hidden") {
+          loadLevel(6);
+          return;
+        }
+
+        const nextLevelNum = LEVELS[currentLevelNum].nextLevel;
+        const expectedCode = nextLevelNum && LEVELS[nextLevelNum] ? LEVELS[nextLevelNum].entryCode : null;
+
+        if (expectedCode && val === expectedCode) {
+          loadLevel(nextLevelNum);
+        } else {
+          codeError.textContent = "❌ 다음 스테이지 비밀코드가 일치하지 않습니다!";
+        }
       }
     }
 
@@ -808,6 +834,9 @@
       ctx.fillStyle = "#0b2518";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      // 미로가 공개되기 전에는 캔버스에 미로를 그리지 않음
+      if (!isMazeRevealed) return;
+
       for (let r = 0; r < currentMap.length; r++) {
         for (let c = 0; c < currentMap[r].length; c++) {
           const x = c * tileSize;
@@ -830,12 +859,10 @@
               ctx.fill();
             }
           } else if (currentMap[r][c] === 2) {
-            // 도착점: 황금 별
             ctx.fillStyle = "rgba(255, 209, 102, 0.22)";
             ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
             drawStar(x + tileSize / 2, y + tileSize / 2, 5, tileSize * 0.38, tileSize * 0.17);
           } else if (currentMap[r][c] === 3) {
-            // 시작점: 은은한 출발 패드 표시
             ctx.fillStyle = "rgba(149, 213, 178, 0.18)";
             ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
             ctx.strokeStyle = "rgba(149, 213, 178, 0.45)";
@@ -874,9 +901,9 @@
       requestAnimationFrame(gameLoop);
     }
 
-    // 초기 화면 렌더링
-    loadLevel(1);
+    // 초기 화면: 미로를 가린 채 비밀코드 입력창 포커스
     draw();
+    setTimeout(() => codeInput.focus(), 100);
   </script>
 </body>
 </html>
