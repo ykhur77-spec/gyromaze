@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🎄 크리스마스 자이로 구슬 미로 🎅</title>
+  <title>CPO - 크리스마스 루돌프 구슬 미로</title>
   <style>
     * {
       box-sizing: border-box;
@@ -60,7 +60,7 @@
     }
 
     h1 {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       color: #ffd166;
       text-shadow: 0 2px 6px rgba(193, 18, 31, 0.8);
       letter-spacing: -0.5px;
@@ -74,26 +74,14 @@
       background: rgba(120, 0, 0, 0.55);
       border: 1px solid rgba(255, 209, 102, 0.45);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 8px 14px;
       margin-top: 8px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
     }
 
     .badge-level {
       color: #ffd166;
-    }
-
-    .badge-twist {
-      font-size: 0.78rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #c1121f;
-      color: #fff;
-    }
-
-    .badge-twist.normal {
-      background: #2d6a4f;
     }
 
     .badge-timer {
@@ -124,7 +112,7 @@
       border-radius: 14px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
       width: 100%;
-      max-width: 370px;
+      max-width: 380px;
       aspect-ratio: 1 / 1;
       display: block;
     }
@@ -137,7 +125,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(10, 22, 15, 0.9);
+      background: rgba(10, 22, 15, 0.92);
       border-radius: 14px;
       padding: 20px;
       text-align: center;
@@ -216,9 +204,13 @@
       justify-content: center;
     }
 
+    .controls.hidden {
+      display: none;
+    }
+
     button {
-      padding: 11px 16px;
-      font-size: 0.92rem;
+      padding: 11px 18px;
+      font-size: 0.94rem;
       font-weight: 700;
       color: #fff;
       background: linear-gradient(135deg, #d62828, #9b2226);
@@ -237,10 +229,6 @@
       transform: scale(0.96);
     }
 
-    button.secondary {
-      background: linear-gradient(135deg, #2d6a4f, #1b4332);
-    }
-
     .hint-footer {
       margin-top: 10px;
       font-size: 0.76rem;
@@ -254,10 +242,9 @@
 
   <div class="game-container">
     <div class="header">
-      <h1>🎄 크리스마스 루돌프 구슬 미로 🎅</h1>
+      <h1>🎄 CPO - 크리스마스 루돌프 구슬 미로 🎅</h1>
       <div class="hud">
         <span class="badge-level" id="levelText">LEVEL 1</span>
-        <span class="badge-twist normal" id="twistText">일반 조작</span>
         <span class="badge-timer">⏱ <span id="timerText">00.00</span>초</span>
       </div>
     </div>
@@ -265,7 +252,7 @@
     <div id="status">시작 버튼을 눌러 센서(또는 방향키)를 활성화하세요!</div>
 
     <div class="canvas-wrapper">
-      <canvas id="gameCanvas" width="360" height="360"></canvas>
+      <canvas id="gameCanvas" width="420" height="420"></canvas>
 
       <!-- 스테이지 클리어 및 비밀코드 입력 중앙 모달 -->
       <div id="centerModal">
@@ -276,14 +263,13 @@
         <div id="codeError"></div>
         <div style="display:flex; gap:8px;">
           <button id="submitCodeBtn">코드 확인</button>
-          <button id="retryStageBtn" class="secondary">다시 하기</button>
         </div>
       </div>
     </div>
 
-    <div class="controls">
+    <!-- 게임 시작 전만 표시, 게임 중에는 숨김 -->
+    <div class="controls" id="controlsArea">
       <button id="startBtn">🎅 게임 시작 (센서 허용)</button>
-      <button id="warpBtn" class="secondary">🔑 코드 이동</button>
     </div>
     <div class="hint-footer">모바일: 기기 기울이기 | PC: 방향키(↑↓←→) 또는 WASD</div>
   </div>
@@ -330,104 +316,122 @@
     }
     animateSnow();
 
-    /* ================= 2. 미로 맵 데이터 (1: 벽, 0: 길, 2: 도착점) ================= */
-    // 레벨 1 (9x9 - 입문)
+    /* ================= 2. 미로 맵 데이터 (1: 벽, 0: 길, 2: 도착점, 3: 시작점) ================= */
+    // 레벨 1 (13x13 | 시작: 좌측 상단 -> 도착: 우측 하단)
     const mapLevel1 = [
-      [1,1,1,1,1,1,1,1,1],
-      [1,0,0,0,1,0,0,0,1],
-      [1,0,1,0,1,0,1,0,1],
-      [1,0,1,0,0,0,1,0,1],
-      [1,0,1,1,1,1,1,0,1],
-      [1,0,0,0,0,0,1,0,1],
-      [1,1,1,1,1,0,1,0,1],
-      [1,0,0,0,0,0,0,2,1],
-      [1,1,1,1,1,1,1,1,1]
-    ];
-
-    // 레벨 2 (13x13 - 중급)
-    const mapLevel2 = [
       [1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,3,0,0,1,0,1,0,0,0,0,0,1],
+      [1,1,1,0,1,0,1,0,1,0,1,1,1],
+      [1,0,0,0,1,0,0,0,1,0,0,0,1],
+      [1,0,1,1,1,1,1,1,1,1,1,0,1],
+      [1,0,0,0,0,0,0,0,0,0,1,0,1],
+      [1,1,1,1,1,1,1,1,1,0,1,0,1],
       [1,0,0,0,1,0,0,0,0,0,1,0,1],
-      [1,0,1,0,1,0,1,1,1,0,1,0,1],
-      [1,0,1,0,0,0,1,0,0,0,0,0,1],
-      [1,0,1,1,1,1,1,0,1,1,1,0,1],
-      [1,0,0,0,0,0,0,0,1,0,0,0,1],
-      [1,1,1,1,1,0,1,1,1,0,1,1,1],
-      [1,0,0,0,1,0,0,0,0,0,1,0,1],
-      [1,0,1,0,1,1,1,1,1,0,1,0,1],
-      [1,0,1,0,0,0,0,0,1,0,0,0,1],
-      [1,0,1,1,1,1,1,0,1,1,1,0,1],
-      [1,0,0,0,0,0,1,0,0,0,0,2,1],
+      [1,0,1,0,1,0,1,1,1,1,1,0,1],
+      [1,0,1,0,0,0,1,0,0,0,1,0,1],
+      [1,0,1,1,1,1,1,0,1,0,1,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,2,1],
       [1,1,1,1,1,1,1,1,1,1,1,1,1]
     ];
 
-    // 레벨 3 & 히든 레벨 공용 (17x17 - 고급)
-    const mapLevel3 = [
+    // 레벨 2 (17x17 | 시작: 좌측 하단 -> 도착: 우측 상단)
+    const mapLevel2 = [
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-      [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1],
-      [1,0,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1],
-      [1,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
-      [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1],
-      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1],
-      [1,1,1,1,1,0,1,1,1,0,1,1,1,1,1,0,1],
-      [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1],
-      [1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,0,1],
-      [1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,1],
-      [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1],
-      [1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
-      [1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1],
-      [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,1],
-      [1,0,1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
-      [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-    ];
-
-    // 레벨 4 (15x15 - 상하 반전)
-    const mapLevel4 = [
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-      [1,0,0,0,0,0,1,0,0,0,0,0,1,0,1],
-      [1,1,1,1,1,0,1,0,1,1,1,0,1,0,1],
-      [1,0,0,0,1,0,0,0,1,0,0,0,0,0,1],
-      [1,0,1,0,1,1,1,1,1,0,1,1,1,0,1],
-      [1,0,1,0,0,0,0,0,0,0,1,0,0,0,1],
-      [1,0,1,1,1,1,1,0,1,1,1,0,1,1,1],
-      [1,0,0,0,0,0,1,0,0,0,1,0,0,0,1],
-      [1,1,1,1,1,0,1,1,1,0,1,1,1,0,1],
-      [1,0,0,0,1,0,0,0,1,0,0,0,1,0,1],
-      [1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
-      [1,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
-      [1,0,1,1,1,0,1,1,1,1,1,1,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-    ];
-
-    // 레벨 5 (17x17 - 좌우 반전)
-    const mapLevel5 = [
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
-      [1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1],
-      [1,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,1],
-      [1,0,1,0,1,0,1,1,1,1,1,0,1,0,1,0,1],
-      [1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1],
-      [1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,1],
-      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1],
-      [1,0,1,1,1,1,1,1,1,0,1,1,1,0,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1],
-      [1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1],
-      [1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1],
-      [1,0,1,0,1,1,1,1,1,0,1,1,1,0,1,1,1],
-      [1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,1],
-      [1,0,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
+      [1,0,1,1,1,0,1,1,1,1,1,1,1,1,1,0,1],
+      [1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1],
+      [1,1,1,0,1,1,1,1,1,1,1,1,1,0,1,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,1,0,1,0,1],
+      [1,1,1,1,1,1,1,0,1,0,1,0,1,0,1,0,1],
+      [1,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1],
+      [1,0,1,0,1,0,1,0,1,1,1,0,1,0,1,1,1],
+      [1,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,1],
+      [1,0,1,0,1,1,1,1,1,1,1,1,1,0,1,0,1],
+      [1,0,1,0,0,0,1,0,0,0,0,0,1,0,1,0,1],
+      [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,0,1],
+      [1,0,1,0,1,0,0,0,1,0,0,0,1,0,1,0,1],
+      [1,0,1,0,1,1,1,1,1,0,1,1,1,1,1,0,1],
+      [1,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    // 레벨 3 & 히든 레벨 공용 (21x21 | 시작: 우측 상단 -> 도착: 좌측 하단)
+    const mapLevel3 = [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,3,1],
+      [1,0,1,0,1,0,1,0,1,1,1,0,1,1,1,1,1,0,1,0,1],
+      [1,0,1,0,1,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,1],
+      [1,0,1,0,1,0,1,1,1,0,1,1,1,0,1,1,1,1,1,0,1],
+      [1,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,1],
+      [1,0,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,0,1,1,1],
+      [1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,1,0,1],
+      [1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,0,1,0,1],
+      [1,0,1,0,0,0,1,0,1,0,0,0,1,0,0,0,1,0,0,0,1],
+      [1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,0,1],
+      [1,0,0,0,1,0,1,0,1,0,0,0,0,0,1,0,0,0,1,0,1],
+      [1,0,1,1,1,0,1,0,1,0,1,1,1,0,1,1,1,1,1,0,1],
+      [1,0,0,0,1,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,1],
+      [1,0,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,1,1],
+      [1,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,1,0,0,0,1],
+      [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,0,1,0,1,0,1],
+      [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,1],
+      [1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,1],
+      [1,2,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    // 레벨 4 (19x19 | 상하 반전 | 시작: 우측 하단 -> 도착: 좌측 상단)
+    const mapLevel4 = [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,2,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,1],
+      [1,1,1,1,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1],
+      [1,0,0,0,0,0,1,0,1,0,1,0,1,0,0,0,1,0,1],
+      [1,0,1,1,1,1,1,0,1,0,1,0,1,1,1,1,1,0,1],
+      [1,0,0,0,0,0,1,0,0,0,1,0,1,0,1,0,0,0,1],
+      [1,0,1,1,1,0,1,1,1,0,1,0,1,0,1,0,1,1,1],
+      [1,0,0,0,1,0,0,0,1,0,1,0,0,0,1,0,0,0,1],
+      [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1],
+      [1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1],
+      [1,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,1,0,1],
+      [1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1],
+      [1,0,1,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1],
+      [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,1],
+      [1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1],
+      [1,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,0,0,1],
+      [1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,3,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    // 레벨 5 (21x21 | 상하좌우 반전 | 시작: 정중앙 -> 도착: 우측 상단)
+    const mapLevel5 = [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
+      [1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1],
+      [1,1,1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1],
+      [1,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,1],
+      [1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1],
+      [1,0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,1],
+      [1,1,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
+      [1,0,0,0,0,0,1,0,0,3,1,0,1,0,1,0,0,0,1,0,1],
+      [1,0,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,0,1,0,1],
+      [1,0,1,0,0,0,0,0,1,0,1,0,1,0,0,0,1,0,1,0,1],
+      [1,0,1,1,1,0,1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
+      [1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,1],
+      [1,1,1,1,1,1,1,0,1,1,1,1,1,0,1,0,1,1,1,1,1],
+      [1,0,1,0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,1],
+      [1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1],
+      [1,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,1],
+      [1,0,1,1,1,0,1,0,1,0,1,1,1,1,1,0,1,0,1,0,1],
+      [1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
     ];
 
     /* ================= 3. 레벨 설정 및 비밀코드 매핑 ================= */
     const LEVELS = {
       1: {
-        name: "LEVEL 1 (초급)",
-        twist: "일반 조작",
-        isTwist: false,
+        name: "LEVEL 1",
         invertX: false,
         invertY: false,
         map: mapLevel1,
@@ -436,9 +440,7 @@
         isHidden: false
       },
       2: {
-        name: "LEVEL 2 (중급)",
-        twist: "일반 조작",
-        isTwist: false,
+        name: "LEVEL 2",
         invertX: false,
         invertY: false,
         map: mapLevel2,
@@ -447,9 +449,7 @@
         isHidden: false
       },
       3: {
-        name: "LEVEL 3 (고급)",
-        twist: "일반 조작",
-        isTwist: false,
+        name: "LEVEL 3",
         invertX: false,
         invertY: false,
         map: mapLevel3,
@@ -458,22 +458,18 @@
         isHidden: false
       },
       4: {
-        name: "LEVEL 4 (상하 반전)",
-        twist: "↕ 상하 반전!",
-        isTwist: true,
+        name: "LEVEL 4",
         invertX: false,
-        invertY: true,
+        invertY: true, // 상하 반전
         map: mapLevel4,
         clearCode: "4567",
         nextLevel: 5,
         isHidden: false
       },
       5: {
-        name: "LEVEL 5 (좌우 반전)",
-        twist: "↔ 좌우 반전!",
-        isTwist: true,
-        invertX: true,
-        invertY: false,
+        name: "LEVEL 5",
+        invertX: true, // 좌우 반전
+        invertY: true, // 상하 반전 (상하좌우 모두 반전)
         map: mapLevel5,
         clearCode: "5678",
         nextLevel: "END",
@@ -481,8 +477,6 @@
       },
       6: {
         name: "HIDDEN LEVEL 🎅",
-        twist: "끝나지 않는 미로!",
-        isTwist: true,
         invertX: false,
         invertY: false,
         map: mapLevel3, // 3단계와 동일한 미로
@@ -492,25 +486,14 @@
       }
     };
 
-    // 코드 직접 이동용 매핑 (1~5단계: 1234~5678, 히든: qqqq)
-    const WARP_CODES = {
-      "1234": 1,
-      "2345": 2,
-      "3456": 3,
-      "4567": 4,
-      "5678": 5,
-      "qqqq": 6
-    };
-
     /* ================= 4. 게임 상태 및 DOM 요소 ================= */
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     const statusEl = document.getElementById("status");
     const levelTextEl = document.getElementById("levelText");
-    const twistTextEl = document.getElementById("twistText");
     const timerTextEl = document.getElementById("timerText");
+    const controlsArea = document.getElementById("controlsArea");
     const startBtn = document.getElementById("startBtn");
-    const warpBtn = document.getElementById("warpBtn");
 
     const centerModal = document.getElementById("centerModal");
     const modalTitle = document.getElementById("modalTitle");
@@ -519,7 +502,6 @@
     const codeInput = document.getElementById("codeInput");
     const codeError = document.getElementById("codeError");
     const submitCodeBtn = document.getElementById("submitCodeBtn");
-    const retryStageBtn = document.getElementById("retryStageBtn");
 
     let currentLevelNum = 1;
     let currentMap = LEVELS[1].map;
@@ -541,8 +523,18 @@
     let isPaused = false;
     let startTime = 0;
     let elapsedSeconds = 0;
-    let modalMode = "CLEAR"; // "CLEAR" | "WARP" | "GRAND_END"
     let bounceCooldown = 0;
+
+    function findStartTile(map) {
+      for (let r = 0; r < map.length; r++) {
+        for (let c = 0; c < map[r].length; c++) {
+          if (map[r][c] === 3) {
+            return { r, c };
+          }
+        }
+      }
+      return { r: 1, c: 1 };
+    }
 
     function loadLevel(levelNum) {
       currentLevelNum = levelNum;
@@ -550,15 +542,14 @@
       currentMap = cfg.map;
       tileSize = canvas.width / currentMap.length;
 
-      ball.x = tileSize * 1.5;
-      ball.y = tileSize * 1.5;
-      ball.radius = tileSize * 0.3;
+      const startPos = findStartTile(currentMap);
+      ball.x = (startPos.c + 0.5) * tileSize;
+      ball.y = (startPos.r + 0.5) * tileSize;
+      ball.radius = tileSize * 0.31;
       ball.vx = 0;
       ball.vy = 0;
 
       levelTextEl.textContent = cfg.name;
-      twistTextEl.textContent = cfg.twist;
-      twistTextEl.className = "badge-twist" + (cfg.isTwist ? "" : " normal");
 
       elapsedSeconds = 0;
       startTime = performance.now();
@@ -566,15 +557,7 @@
       isPaused = false;
       centerModal.classList.remove("active");
 
-      if (cfg.isHidden) {
-        statusEl.textContent = "🎄 히든 스테이지! 출구에 도달해 보세요... 과연 끝날까요?";
-      } else if (cfg.invertY) {
-        statusEl.textContent = "⚠️ 주의! 위아래(상하) 조작이 반대로 작동합니다!";
-      } else if (cfg.invertX) {
-        statusEl.textContent = "⚠️ 주의! 왼쪽/오른쪽(좌우) 조작이 반대로 작동합니다!";
-      } else {
-        statusEl.textContent = "루돌프 구슬을 움직여 황금 별(★)에 도착하세요!";
-      }
+      statusEl.textContent = "루돌프 구슬을 움직여 황금 별(★)에 도착하세요!";
     }
 
     /* ================= 5. 센서 및 키보드 입력 처리 ================= */
@@ -604,7 +587,6 @@
       let tx = rawInputX;
       let ty = rawInputY;
 
-      // PC 키보드 입력 반영
       let kx = 0, ky = 0;
       if (keysPressed["arrowleft"] || keysPressed["a"]) kx -= 0.75;
       if (keysPressed["arrowright"] || keysPressed["d"]) kx += 0.75;
@@ -642,8 +624,8 @@
         window.addEventListener("deviceorientation", handleOrientation);
       }
 
+      controlsArea.classList.add("hidden");
       loadLevel(currentLevelNum);
-      startBtn.textContent = "🔄 현재 스테이지 리셋";
 
       if (!isRunning) {
         isRunning = true;
@@ -654,7 +636,6 @@
     /* ================= 6. 모달 및 비밀코드 로직 ================= */
     function openClearModal() {
       isPaused = true;
-      modalMode = "CLEAR";
       const cfg = LEVELS[currentLevelNum];
       const formattedTime = elapsedSeconds.toFixed(2);
 
@@ -662,12 +643,10 @@
       modalTime.style.display = "block";
       modalTime.textContent = `총 시간: ${formattedTime}초`;
 
-      if (currentLevelNum === 1) {
-        modalDesc.innerHTML = "다음 단계로 가려면 비밀코드를 입력하세요.<br>(히든 스테이지 코드도 입력 가능!)";
-      } else if (currentLevelNum === 5) {
-        modalDesc.innerHTML = "마지막 5단계 완료! 최종 엔딩 코드를 입력하세요.";
+      if (currentLevelNum === 5) {
+        modalDesc.textContent = "마지막 5단계 완료! 최종 비밀코드를 입력하세요.";
       } else {
-        modalDesc.innerHTML = "다음 단계로 넘어가려면 비밀코드를 입력하세요.";
+        modalDesc.textContent = "다음 스테이지로 이동하려면 비밀코드를 입력하세요.";
       }
 
       codeInput.value = "";
@@ -678,68 +657,32 @@
       setTimeout(() => codeInput.focus(), 100);
     }
 
-    warpBtn.addEventListener("click", () => {
-      if (!isRunning) {
-        isRunning = true;
-        requestAnimationFrame(gameLoop);
-      }
-      isPaused = true;
-      modalMode = "WARP";
-      modalTitle.textContent = "🔑 비밀코드 스테이지 이동";
-      modalTime.style.display = "none";
-      modalDesc.textContent = "1~5단계 또는 히든 스테이지 비밀코드를 입력하세요.";
-      codeInput.value = "";
-      codeError.textContent = "";
-      submitCodeBtn.style.display = "inline-block";
-      codeInput.style.display = "inline-block";
-      centerModal.classList.add("active");
-      setTimeout(() => codeInput.focus(), 100);
-    });
-
     function handleCodeSubmit() {
       const val = codeInput.value.trim().toLowerCase();
+      const cfg = LEVELS[currentLevelNum];
 
-      if (modalMode === "CLEAR") {
-        const cfg = LEVELS[currentLevelNum];
+      // 1단계 완료 후 qqqq 입력 시 히든 레벨 이동
+      if (currentLevelNum === 1 && val === "qqqq") {
+        loadLevel(6);
+        return;
+      }
 
-        // 1단계 완료 후 qqqq 입력 시 히든 레벨 이동
-        if (currentLevelNum === 1 && val === "qqqq") {
-          loadLevel(6);
-          return;
-        }
-
-        if (val === cfg.clearCode) {
-          if (cfg.nextLevel === "END") {
-            modalMode = "GRAND_END";
-            modalTitle.textContent = "🏆 메리 크리스마스! 전 스테이지 정복! 🎄";
-            modalDesc.innerHTML = "1단계부터 5단계까지 모든 시련을 통과했습니다!<br>1단계 완료 후 'qqqq'를 입력해 히든 스테이지도 찾아보세요!";
-            codeInput.style.display = "none";
-            submitCodeBtn.style.display = "none";
-            codeError.textContent = "";
-          } else {
-            loadLevel(cfg.nextLevel);
-          }
+      if (val === cfg.clearCode) {
+        if (cfg.nextLevel === "END") {
+          modalTitle.textContent = "🏆 메리 크리스마스! 전 스테이지 정복! 🎄";
+          modalDesc.textContent = "1단계부터 5단계까지 모든 시련을 통과했습니다!";
+          codeInput.style.display = "none";
+          submitCodeBtn.style.display = "none";
+          codeError.textContent = "";
         } else {
-          codeError.textContent = "❌ 비밀코드가 일치하지 않습니다!";
+          loadLevel(cfg.nextLevel);
         }
-      } else if (modalMode === "WARP") {
-        if (WARP_CODES[val]) {
-          loadLevel(WARP_CODES[val]);
-        } else {
-          codeError.textContent = "❌ 유효하지 않은 비밀코드입니다!";
-        }
+      } else {
+        codeError.textContent = "❌ 비밀코드가 일치하지 않습니다!";
       }
     }
 
     submitCodeBtn.addEventListener("click", handleCodeSubmit);
-
-    retryStageBtn.addEventListener("click", () => {
-      if (!isRunning) {
-        isRunning = true;
-        requestAnimationFrame(gameLoop);
-      }
-      loadLevel(currentLevelNum);
-    });
 
     /* ================= 7. 물리 충돌 및 게임 루프 ================= */
     function resolveWallCollisions() {
@@ -783,7 +726,6 @@
     function update() {
       if (!isRunning || isPaused) return;
 
-      // 시간 카운트 업데이트
       elapsedSeconds = (performance.now() - startTime) / 1000;
       timerTextEl.textContent = elapsedSeconds.toFixed(2).padStart(5, "0");
 
@@ -808,7 +750,6 @@
       if (currentMap[row] && currentMap[row][col] === 2) {
         const cfg = LEVELS[currentLevelNum];
         if (cfg.isHidden) {
-          // 히든 레벨: 도착지점에 가면 강하게 튕겨나가며 게임이 끝나지 않음!
           const goalCenterX = (col + 0.5) * tileSize;
           const goalCenterY = (row + 0.5) * tileSize;
           let pushX = ball.x - goalCenterX;
@@ -817,7 +758,6 @@
           pushX /= len;
           pushY /= len;
 
-          // 타일 바깥으로 밀어내고 강하게 반사
           ball.x = goalCenterX + pushX * (tileSize * 0.75);
           ball.y = goalCenterY + pushY * (tileSize * 0.75);
           ball.vx = pushX * 9.5;
@@ -865,7 +805,6 @@
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // 바닥 격자 눈꽃 무늬 느낌
       ctx.fillStyle = "#0b2518";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -875,18 +814,15 @@
           const y = r * tileSize;
 
           if (currentMap[r][c] === 1) {
-            // 크리스마스 전나무 초록 벽 + 상단 눈 덮인 효과
             ctx.fillStyle = "#1b4332";
             ctx.fillRect(x, y, tileSize + 0.5, tileSize + 0.5);
 
             ctx.fillStyle = "#2d6a4f";
             ctx.fillRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
 
-            // 눈 쌓인 테두리
             ctx.fillStyle = "#e8f5e9";
             ctx.fillRect(x + 1, y + 1, tileSize - 2, Math.max(2.5, tileSize * 0.16));
 
-            // 장식 전구 포인트 (일부 타일)
             if ((r + c) % 4 === 0) {
               ctx.beginPath();
               ctx.arc(x + tileSize * 0.5, y + tileSize * 0.58, Math.max(1.8, tileSize * 0.11), 0, Math.PI * 2);
@@ -894,15 +830,22 @@
               ctx.fill();
             }
           } else if (currentMap[r][c] === 2) {
-            // 도착점: 황금 별 배경 + 별 아이콘
+            // 도착점: 황금 별
             ctx.fillStyle = "rgba(255, 209, 102, 0.22)";
             ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
             drawStar(x + tileSize / 2, y + tileSize / 2, 5, tileSize * 0.38, tileSize * 0.17);
+          } else if (currentMap[r][c] === 3) {
+            // 시작점: 은은한 출발 패드 표시
+            ctx.fillStyle = "rgba(149, 213, 178, 0.18)";
+            ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+            ctx.strokeStyle = "rgba(149, 213, 178, 0.45)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
           }
         }
       }
 
-      // 루돌프 코 모양의 빨간 구슬 그리기
+      // 루돌프 코 모양의 빨간 구슬
       const grad = ctx.createRadialGradient(
         ball.x - ball.radius * 0.3,
         ball.y - ball.radius * 0.3,
