@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>자이로 구슬 미로 게임</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: #1a1a2e;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    h1 { font-size: 1.3rem; margin-bottom: 10px; }
+    #status { font-size: 0.9rem; color: #a5b4fc; margin-bottom: 12px; }
+    canvas {
+      background: #16213e;
+      border: 3px solid #0f3460;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      max-width: 92vw;
+      max-height: 70vh;
+    }
+    #startBtn {
+      margin-top: 16px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #fff;
+      background: #e94560;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #startBtn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+  <h1>자이로 구슬 미로</h1>
+  <div id="status">시작 버튼을 눌러 센서를 활성화하세요</div>
+  <canvas id="gameCanvas" width="360" height="360"></canvas>
+  <button id="startBtn">게임 시작 (센서 허용)</button>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const statusEl = document.getElementById("status");
+    const startBtn = document.getElementById("startBtn");
+
+    // 1: 벽, 0: 길, 2: 도착점
+    const map = [
+      [1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 1, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 1, 0, 1],
+      [1, 0, 1, 0, 0, 0, 1, 0, 1],
+      [1, 0, 1, 1, 1, 1, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 1, 0, 1],
+      [1, 1, 1, 1, 1, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 2, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    ];
+
+    const tileSize = canvas.width / map.length;
+    const ball = {
+      x: tileSize * 1.5,
+      y: tileSize * 1.5,
+      radius: tileSize * 0.28,
+      vx: 0,
+      vy: 0
+    };
+
+    let tiltX = 0; // 좌우 기울기 (gamma)
+    let tiltY = 0; // 앞뒤 기울기 (beta)
+    let isRunning = false;
+
+    function resetGame() {
+      ball.x = tileSize * 1.5;
+      ball.y = tileSize * 1.5;
+      ball.vx = 0;
+      ball.vy = 0;
+    }
+
+    function handleOrientation(event) {
+      if (event.gamma !== null && event.beta !== null) {
+        // 기울기 각도 제한 (-30 ~ 30도)
+        tiltX = Math.max(-30, Math.min(30, event.gamma)) / 30;
+        tiltY = Math.max(-30, Math.min(30, event.beta)) / 30;
+      }
+    }
+
+    // PC 테스트용 키보드 지원
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") tiltX = -0.6;
+      if (e.key === "ArrowRight") tiltX = 0.6;
+      if (e.key === "ArrowUp") tiltY = -0.6;
+      if (e.key === "ArrowDown") tiltY = 0.6;
+    });
+    window.addEventListener("keyup", () => {
+      tiltX = 0;
+      tiltY = 0;
+    });
+
+    startBtn.addEventListener("click", async () => {
+      // iOS 13+ Safari 권한 요청 처리
+      if (
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        try {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission === "granted") {
+            window.addEventListener("deviceorientation", handleOrientation);
+            statusEl.textContent = "기기를 기울여 초록색 목표 지점으로 이동하세요!";
+          } else {
+            statusEl.textContent = "센서 권한이 거부되었습니다. 방향키로 테스트 가능합니다.";
+          }
+        } catch (err) {
+          statusEl.textContent = "센서 초기화 오류: HTTPS 환경인지 확인하세요.";
+        }
+      } else {
+        // Android 및 일반 브라우저
+        window.addEventListener("deviceorientation", handleOrientation);
+        statusEl.textContent = "기기를 기울여 초록색 목표 지점으로 이동하세요!";
+      }
+
+      resetGame();
+      startBtn.textContent = "다시 시작";
+      if (!isRunning) {
+        isRunning = true;
+        requestAnimationFrame(gameLoop);
+      }
+    });
+
+    function checkWallCollision(nextX, nextY) {
+      const minCol = Math.floor((nextX - ball.radius) / tileSize);
+      const maxCol = Math.floor((nextX + ball.radius) / tileSize);
+      const minRow = Math.floor((nextY - ball.radius) / tileSize);
+      const maxRow = Math.floor((nextY + ball.radius) / tileSize);
+
+      for (let r = minRow; r <= maxRow; r++) {
+        for (let c = minCol; c <= maxCol; c++) {
+          if (map[r] && map[r][c] === 1) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function update() {
+      const accel = 0.35;
+      const friction = 0.92;
+
+      ball.vx = (ball.vx + tiltX * accel) * friction;
+      ball.vy = (ball.vy + tiltY * accel) * friction;
+
+      // X축 이동 및 벽 충돌 검사
+      if (!checkWallCollision(ball.x + ball.vx, ball.y)) {
+        ball.x += ball.vx;
+      } else {
+        ball.vx = -ball.vx * 0.3;
+      }
+
+      // Y축 이동 및 벽 충돌 검사
+      if (!checkWallCollision(ball.x, ball.y + ball.vy)) {
+        ball.y += ball.vy;
+      } else {
+        ball.vy = -ball.vy * 0.3;
+      }
+
+      // 도착점(2) 판정
+      const currentCol = Math.floor(ball.x / tileSize);
+      const currentRow = Math.floor(ball.y / tileSize);
+      if (map[currentRow] && map[currentRow][currentCol] === 2) {
+        statusEl.textContent = "🎉 미로 탈출 성공! '다시 시작'을 눌러 재도전하세요.";
+        resetGame();
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < map.length; r++) {
+        for (let c = 0; c < map[r].length; c++) {
+          const x = c * tileSize;
+          const y = r * tileSize;
+          if (map[r][c] === 1) {
+            ctx.fillStyle = "#0f3460";
+            ctx.fillRect(x, y, tileSize, tileSize);
+          } else if (map[r][c] === 2) {
+            ctx.fillStyle = "#10b981";
+            ctx.fillRect(x + 4, y + 4, tileSize - 8, tileSize - 8);
+          }
+        }
+      }
+
+      // 구슬 그리기
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#e94560";
+      ctx.fill();
+      ctx.closePath();
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    draw();
+  </script>
+</body>
+</html>
